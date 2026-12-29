@@ -31,49 +31,25 @@
   </style>
 </head>
 <body>
-  <video id="bgVideo" autoplay loop muted playsinline disablePictureInPicture>
+  <video autoplay loop muted playsinline disablePictureInPicture>
     <source src="../assets/The_Demon_Lion_Son.mp4" type="video/mp4">
   </video>
-
   <script>
-    const video = document.getElementById('bgVideo');
-    const STORAGE_KEY = 'sound_consent_given';
-
-    function tryUnmute() {
+    const video = document.querySelector('video');
+    const events = ['click', 'touchend', 'keydown', 'mousemove'];
+    // Сначала пробуем включить звук сразу; если браузер не даёт, ждём действия гостя
+    async function withSound() {
       video.muted = false;
-      video.volume = 1;
-      const playPromise = video.play();
-
-      if (playPromise !== undefined) {
-        playPromise.then(() => {
-          localStorage.setItem(STORAGE_KEY, 'true');
-          removeListeners();
-        }).catch(() => {
-          // Если браузер не засчитал событие (например, mousemove), оставляем играть без звука
-          video.muted = true;
-          video.play();
-        });
+      try {
+        await video.play();
+        events.forEach((e) => document.removeEventListener(e, withSound));
+      } catch (err) {
+        video.muted = true;
+        video.play().catch(() => {});
       }
     }
-
-    function removeListeners() {
-      document.removeEventListener('mousemove', tryUnmute);
-      document.removeEventListener('click', tryUnmute);
-      document.removeEventListener('touchstart', tryUnmute);
-      document.removeEventListener('keydown', tryUnmute);
-    }
-
-    // Если согласие уже сохранялось — сразу пробуем включить звук
-    if (localStorage.getItem(STORAGE_KEY) === 'true') {
-      tryUnmute();
-    } else {
-      tryUnmute();
-    }
-
-    document.addEventListener('mousemove', tryUnmute);
-    document.addEventListener('click', tryUnmute);
-    document.addEventListener('touchstart', tryUnmute);
-    document.addEventListener('keydown', tryUnmute);
+    events.forEach((e) => document.addEventListener(e, withSound));
+    withSound();
   </script>
 </body>
 </html>

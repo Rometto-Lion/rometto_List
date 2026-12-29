@@ -871,9 +871,12 @@
             <img alt="Rometto" loading="lazy" id="refmap-img">
             <div class="refmap-box" id="box-tail"></div>
             <div class="refmap-box" id="box-paws"></div>
+            <div class="refmap-box" id="box-paws2"></div>
             <div class="refmap-box nsfw-only" id="box-genitals"></div>
             <div class="refmap-box" id="box-mouth"></div>
             <div class="refmap-box" id="box-size"></div>
+            <div class="refmap-box" id="box-front"></div>
+            <div class="refmap-box" id="box-rear"></div>
         </div>
 
         <div class="artist-credit selectable-text">
@@ -2499,17 +2502,123 @@
         });
 
         // Боксы референса
-        const BOX_DATA = { /* ... */ };
-        const BOX_DEFS = { /* ... */ };
-        function positionRefBoxes() { /* ... */ }
+        const BOX_DATA = {
+            paws: {
+                ru: { title: 'Лапы', rows: [['Ширина', '60–70 см'], ['Длина', '≈90–110 см'], ['Подушечки', 'Плотные, тёмные']] },
+                en: { title: 'Paws', rows: [['Width', '23.6–27.5 in'], ['Length', '≈35.4–43.3 in'], ['Pads', 'Dense, dark']] }
+            },
+            genitals: {
+                ru: { title: 'Репродуктивная система', rows: [['Длина (эрекция)', '≈65–70 см'], ['Диаметр основания', '18–22 см'], ['Шипы', '1.5–2 см']] },
+                en: { title: 'Reproductive System', rows: [['Length (erect)', '≈25.6–27.5 in'], ['Base diameter', '7–8.6 in'], ['Spines', '0.6–0.8 in']] }
+            },
+            tail: {
+                ru: { title: 'Хвост', rows: [['Длина', '≈4 м'], ['Кисточка', 'Угольно-чёрная']] },
+                en: { title: 'Tail', rows: [['Length', '≈13.1 ft'], ['Tuft', 'Pitch-black']] }
+            },
+            mouth: {
+                ru: { title: 'Пасть', rows: [['Клыки', '24–28 см'], ['Сила укуса', '≈24 000 PSI']] },
+                en: { title: 'Mouth', rows: [['Canines', '9.4–11 in'], ['Bite force', '≈24 000 PSI']] }
+            },
+            size: {
+                ru: { title: 'Размеры', rows: [['Рост в холке', '417 см'], ['Масса', '9.2–15 т'], ['Полная длина', '≈10 м']] },
+                en: { title: 'Size', rows: [['Shoulder height', '13.7 ft'], ['Weight', '10.1–16.5 tons'], ['Total length', '≈32.8 ft']] }
+            },
+            paws2: {
+                ru: { title: 'Лапы', rows: [['Ширина', '60–70 см'], ['Длина', '≈90–110 см']] },
+                en: { title: 'Paws', rows: [['Width', '23.6–27.5 in'], ['Length', '≈35.4–43.3 in']] }
+            },
+            front: {
+                ru: { title: 'Вид спереди', rows: [['Поза', 'Три четверти'], ['Грива', 'Густая, чёрная']] },
+                en: { title: 'Front view', rows: [['Pose', 'Three-quarter'], ['Mane', 'Thick, black']] }
+            },
+            rear: {
+                ru: { title: 'Вид сзади', rows: [['Хвост', 'С кисточкой'], ['Зад', 'Мощный']] },
+                en: { title: 'Rear view', rows: [['Tail', 'With tuft'], ['Rear', 'Powerful']] }
+            }
+        };
+
+        const BOX_DEFS = {
+            // Координаты с новой размеченной картинки (1531×632)
+            tail:     { left: 3.1,  top: 83.5, width: 13.1, height: 14.6 },
+            paws:     { left: 30.0, top: 67.4, width: 15.9, height: 14.7 },  // лапы под стоячим
+            paws2:    { left: 18.5, top: 82.3, width: 11.8, height: 14.6 },  // лапы у сидящего
+            genitals: { left: 47.6, top: 46.7, width: 12.5, height: 48.9 },
+            mouth:    { left: 59.6, top: 52.5, width: 13.8, height: 43.0 },
+            size:     { left: 73.0, top: 45.9, width: 23.1, height: 46.0 },
+            front:    { left: 53.8, top: 5.7,  width: 17.8, height: 39.2 },
+            rear:     { left: 75.0, top: 7.3,  width: 21.2, height: 38.4 }
+        };
+
+        function positionRefBoxes() {
+            const img = document.getElementById('refmap-img');
+            const wrapper = document.getElementById('refmap-wrapper');
+            if (!img || !wrapper) return;
+            const rect = img.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w < 10 || h < 10) return;
+            Object.entries(BOX_DEFS).forEach(([key, def]) => {
+                const box = document.getElementById('box-' + key);
+                if (!box) return;
+                box.style.left = def.left + '%';
+                box.style.top = def.top + '%';
+                box.style.width = def.width + '%';
+                box.style.height = def.height + '%';
+                box.style.pointerEvents = 'auto';
+            });
+        }
+
         const lbOverlay = document.getElementById('lb-overlay');
         const lbTooltip = document.getElementById('lb-tooltip');
         const lbTipTitle = document.getElementById('lb-tip-title');
         const lbTipRows = document.getElementById('lb-tip-rows');
-        function buildLightboxBoxes() { /* ... */ }
-        function showLbTooltip(e, data) { /* ... */ }
-        function moveLbTooltip(e) { /* ... */ }
-        function hideLbTooltip() { lbTooltip.classList.remove('visible'); }
+
+        function buildLightboxBoxes() {
+            if (!lbOverlay) return;
+            lbOverlay.innerHTML = '';
+            const lang = document.body.dataset.lang === 'en' ? 'en' : 'ru';
+            Object.entries(BOX_DEFS).forEach(([key, def]) => {
+                const data = BOX_DATA[key];
+                if (!data) return;
+                const box = document.createElement('div');
+                box.className = 'lb-box';
+                box.style.left = def.left + '%';
+                box.style.top = def.top + '%';
+                box.style.width = def.width + '%';
+                box.style.height = def.height + '%';
+                box.addEventListener('pointerenter', (e) => showLbTooltip(e, data[lang]));
+                box.addEventListener('pointermove', moveLbTooltip);
+                box.addEventListener('pointerleave', hideLbTooltip);
+                lbOverlay.appendChild(box);
+            });
+        }
+
+        function showLbTooltip(e, data) {
+            if (!lbTooltip || !data) return;
+            lbTipTitle.textContent = data.title;
+            lbTipRows.innerHTML = data.rows.map(r =>
+                `<div class="tip-row"><span>${r[0]}</span><span>${r[1]}</span></div>`
+            ).join('');
+            moveLbTooltip(e);
+            lbTooltip.classList.add('visible');
+        }
+
+        function moveLbTooltip(e) {
+            if (!lbTooltip) return;
+            const pad = 16;
+            let x = e.clientX + pad;
+            let y = e.clientY + pad;
+            const tipW = lbTooltip.offsetWidth || 260;
+            const tipH = lbTooltip.offsetHeight || 140;
+            if (x + tipW > window.innerWidth - 10) x = e.clientX - tipW - pad;
+            if (y + tipH > window.innerHeight - 10) y = e.clientY - tipH - pad;
+            lbTooltip.style.left = x + 'px';
+            lbTooltip.style.top = y + 'px';
+        }
+
+        function hideLbTooltip() {
+            if (lbTooltip) lbTooltip.classList.remove('visible');
+        }
 
         // АККОРДЕОН
         function initAccordions() {
@@ -2572,6 +2681,7 @@
             positionRefBoxes();
         });
     </script>
+<script src="rometto_events.js"></script>
 <script src="/admin/admin.js" defer></script>
 </body>
 </html>
