@@ -31,12 +31,23 @@
   </style>
 </head>
 <body>
-  <video autoplay loop muted playsinline disablePictureInPicture>
+  <video autoplay muted playsinline disablePictureInPicture>
     <source src="../assets/The_Demon_Lion_Son.mp4" type="video/mp4">
   </video>
   <script>
     const video = document.querySelector('video');
-    const events = ['click', 'touchend', 'keydown', 'mousemove'];
+
+    // Автоматический возврат по окончании ролика
+    video.addEventListener('ended', () => {
+      if (document.referrer && document.referrer.includes(location.host)) {
+        history.back();
+      } else {
+        // Открыли напрямую — на основную страницу
+        location.href = '../rometto_list.html';
+      }
+    });
+
+    const events = ['click', 'touchend', 'keydown'];
     // Сначала пробуем включить звук сразу; если браузер не даёт, ждём действия гостя
     async function withSound() {
       video.muted = false;
