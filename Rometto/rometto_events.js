@@ -6,7 +6,7 @@
 const TEASER_URL = (/\/rometto\//i.test(location.pathname) ? '' : 'Rometto/') + 'The_Demon_Lion_Son.html';
 const ABSENCE_DAYS = 30;
 const MERCY_DELAY_SEC = 30; // через сколько секунд в аду появится окно мольбы
-const SECRET_WORD = 'romettoritor';
+const SECRET_WORD = 'demonson';
 const PHRASES = { ru: 'Прости меня, Принц Ада Рометторитор', en: 'Forgive me, Prince of Hell Romettoritor' };
 
 const $ = (s) => document.querySelector(s);
@@ -45,7 +45,7 @@ body.hell-mode #rom-mercy,body.hell-mode #rom-mercy *{pointer-events:auto!import
 #rom-mercy input.bad{border-color:#ff1a1a;background:#3a0000}
 #rom-bar{position:fixed;right:16px;bottom:16px;z-index:30005;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
 #rom-bar button{pointer-events:auto;margin:0;padding:8px 14px;font-size:13px}
-#rom-phrase{position:fixed;inset:0;z-index:40050;display:flex;align-items:center;justify-content:center;padding:5vw;box-sizing:border-box;pointer-events:none;text-align:center;color:#ffb36a;font:900 clamp(36px,8vw,120px)/1.12 Arial,sans-serif;text-shadow:0 4px 20px #000,0 0 60px rgba(230,126,34,.8);opacity:0;transition:opacity .45s ease;user-select:none;background:rgba(0,0,0,.35)}
+#rom-phrase{position:fixed;inset:0;z-index:40050;display:flex;align-items:center;justify-content:center;padding:clamp(16px,5vw,48px);box-sizing:border-box;pointer-events:none;text-align:center;color:#ffb36a;font:900 clamp(36px,8vw,120px)/1.12 Arial,sans-serif;text-shadow:0 4px 20px #000,0 0 60px rgba(230,126,34,.8);opacity:0;transition:opacity .45s ease;user-select:none;background:rgba(0,0,0,.35);max-width:100vw;max-height:100dvh;overflow-wrap:break-word;word-break:break-word}
 #rom-phrase.show{opacity:1!important}
 #rom-phrase.scratch{color:#ff4d4d;text-shadow:0 4px 20px #000,0 0 50px rgba(255,40,40,.85)}
 body.rom-sulk #lightbox{z-index:35000!important}
@@ -73,14 +73,6 @@ body.rom-sulk:not(.sfw) #box-genitals{z-index:6;pointer-events:auto}
 
 /* ---------- пасхалки: консоль, клавиатура, F12 ---------- */
 window.demon = () => { goTeaser(); return '🔥'; };
-console.log('%cНазови его по-демонски: demon()', 'color:#ff3300;font-size:14px');
-/* ---------- хелпер для быстрого теста долгого отсутствия ---------- */
-window.testAbsence = () => {
-    store.set('lastVisit', String(Date.now() - 31 * 864e5));
-    console.log('%clastVisit установлен на 31 день назад. Перезагружаю...', 'color:#e67e22');
-    location.reload();
-};
-console.log('%cТест отсутствия: testAbsence()', 'color:#e67e22;font-size:13px');
 
 
 let typed = '';
@@ -250,7 +242,24 @@ function showPhrase(ru, en, isScratch = false) {
     phraseEl.textContent = t(ru, en);
     phraseEl.classList.toggle('scratch', isScratch);
     phraseEl.classList.add('show');
+    fitPhraseFont();
 }
+
+function fitPhraseFont() {
+    if (!phraseEl || !phraseEl.classList.contains('show')) return;
+    const el = phraseEl;
+    let size = Math.min(120, Math.max(36, window.innerWidth * 0.08));
+    el.style.fontSize = size + 'px';
+    // Shrink until it fits
+    for (let i = 0; i < 30 && (el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth); i++) {
+        size = Math.max(18, size * 0.92);
+        el.style.fontSize = size + 'px';
+    }
+}
+
+window.addEventListener('resize', () => {
+    if (phraseEl && phraseEl.classList.contains('show')) fitPhraseFont();
+});
 
 function hidePhraseSoon(ms = 2800) {
     if (!phraseEl) return;
