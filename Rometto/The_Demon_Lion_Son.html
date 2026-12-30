@@ -36,14 +36,14 @@
   </video>
   <script>
     const video = document.querySelector('video');
+    const fromRomettoList = /rometto_list/i.test(document.referrer || '');
 
-    // Автоматический возврат по окончании ролика
     video.addEventListener('ended', () => {
-      if (document.referrer && document.referrer.includes(location.host)) {
+      if (fromRomettoList) {
         history.back();
       } else {
-        // Открыли напрямую — на основную страницу
-        location.href = '../rometto_list.html';
+        video.currentTime = 0;
+        video.play().catch(() => {});
       }
     });
 
